@@ -70,15 +70,18 @@ ________单独查询 network_location_opt_in(网络定位开关)
 adb root &&  adb shell " content query --uri content://com.google.settings/partner | grep network_location_opt_in"         
 Row: 18 name=network_location_opt_in, _id=958, value=0
 
-________打开关闭 network_location_opt_in
-adb root && adb shell content insert --uri content://com.google.settings/partner --bind name:s:network_location_opt_in --bind value:s:0
+________打开关闭 network_location_opt_in     【NLP开关】【谷歌网络定位开关】
+// 打开 NLP开关
 adb root && adb shell content insert --uri content://com.google.settings/partner --bind name:s:network_location_opt_in --bind value:s:1
 
-________查询 GMS 配置 com.google.settings/partner
+// 关闭 NLP开关
+adb root && adb shell content insert --uri content://com.google.settings/partner --bind name:s:network_location_opt_in --bind value:s:0
+
+____查询 GMS 配置 com.google.settings/partner
 adb root &&  adb shell " content query --uri content://com.google.settings/partner "                                
 Row: 0 name=data_store_version, _id=6, value=3
 Row: 1 name=use_location_for_services, _id=587, value=1
-Row: 2 name=network_location_opt_in, _id=964, value=0
+Row: 2 name=network_location_opt_in, _id=964, value=0  【NLP开关】【谷歌网络定位开关】
 Row: 3 name=client_id, _id=965, value=android-motorola
 Row: 4 name=search_client_id, _id=966, value=ms-android-motorola-a1-terr1-rao1
 Row: 5 name=search_a2_client_id, _id=967, value=ms-android-motorola-a2-terr1-rao1
@@ -249,6 +252,60 @@ INPUT,VALUE,NAME,SIZE,TYPE
 
 
 ```
+
+
+### 查看RRO运行时资源加载
+
+```
+
+// 查看 android res 中定义的资源 
+adb shell "cmd overlay list --user current"
+adb shell "cmd overlay lookup android android:array/config_location_throttling_navigation_whitelist"
+adb shell "cmd overlay lookup android android:integer/config_wifiFastScanMaximumRound"
+adb shell "cmd overlay lookup android android:array/config_wifiFastScanIntervals"
+adb shell "cmd overlay lookup android android:string/config_roaming_captive_portal_http_urls"
+adb shell "cmd overlay lookup android android:string/config_roaming_captive_portal_https_urls"
+
+//  adb shell "cmd overlay lookup android android:string/config_roaming_captive_portal_https_urls"  输出 
+http://connectivitycheck.gstatic.com/generate_204
+
+		 
+		 
+
+// 查看当前 aapt2 解析出来的 RRO 资源   notepad++.exe ./overlay/overlay.txt  中
+
+adb root && adb pull /product/overlay/ && adb pull  /vendor/overlay/  && adb pull /system/framework/framework-res.apk ./overlay/ && cd ./overlay &&  del overlay.txt 2>nul && for /r %f in (*.apk) do echo ===== %f ===== >> overlay.txt && aapt2 dump resources "%f" >> overlay.txt 
+
+// 打开 ./overlay.txt  查看当前值
+notepad++.exe ./overlay.txt 
+
+
+```
+
+### Life360安装方式
+
+```
+life360-26-41-0.xapk  路径: 
+SAI-4.5.apk           路径:   https://github.com/Aefyr/SAI/releases
+
+adb  install -r life360-26-41-0.xapk    ## 直接安装life360-26-41-0.xapk  报错， 不认识 xapk 文件
+adb.exe: filename doesn't end .apk or .apex: life360-26-41-0.xapk
+
+1. 安装  SAI-4.5.apk
+adb install -r SAI-4.5.apk
+
+2. 把 life360-26-41-0.xapk 导入 sdcard 路径 
+adb root && adb remount && adb push ./life360-26-41-0.xapk  /sdcard/
+
+
+3.打开 SAI-4.5.apk 选中路径  /sdcard/life360-26-41-0.xapk 点击安装
+Life360 安装成功
+
+
+
+
+```
+
 
 
 ### 打开当前网速显示 
