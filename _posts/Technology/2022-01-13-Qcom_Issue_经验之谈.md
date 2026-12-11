@@ -27,6 +27,36 @@ typora-copy-images-to: ..\..\public\zimage\qcom_issue
 adb root && adb shell " find / \( -path /proc -o -path /sys/kernel  \) -prune -o -type f -print   > /sdcard/1.txt  " && adb pull /sdcard/1.txt
 ```
 
+### USB连接不灭屏命令
+
+```
+// 设置当连接 USB/AC 充电时设备永久亮屏，不进入息屏状态。
+adb shell svc power stayon true   && adb shell settings put global stay_on_while_plugged_in 3 && adb shell settings put system screen_off_timeout 3600000
+
+
+// 延长屏幕无操作自动休眠倒计时至 60 分钟。  灭屏时间
+adb shell settings put system screen_off_timeout 3600000
+
+// 开启开发者选项
+adb shell settings put global development_settings_enabled 1
+
+// 查看 settings 配置
+adb shell settings list system  >> settings.txt && adb shell settings list secure  >> settings.txt && adb shell settings list global  >> settings.txt
+
+adb shell settings list system 
+adb shell settings list secure 
+adb shell settings list global 
+
+// 查看 谷歌GMS 配置 
+adb root &&  adb shell " content query --uri content://com.google.settings/partner | grep network_location_opt_in"         
+
+
+
+
+
+
+```
+
 
 
 
@@ -115,6 +145,29 @@ adb shell settings put global assisted_gps_enabled 0
 
   
 ```
+
+
+### APFv6_CTS测试_USB连接模拟断电状态
+```
+把 待测设备的 配置成如下 在运行 CTS 前，在 DUT 上执行以下指令，屏蔽充电引起的唤醒并完全模拟断电状态：
+
+1. 禁用插拔充电线唤醒屏幕与常亮 / Disable wake on plug/unplug & stay on
+adb root
+adb remount
+adb shell settings put global wake_on_plug_or_unplug 0
+adb shell settings put global stay_on_while_plugged_in 0
+
+2. 模拟完全断电状态（覆盖所有供电接口），防止 mmi_charger 周期性刷新 plug 状态
+
+adb root
+adb remount
+adb shell dumpsys battery set ac 0
+adb shell dumpsys battery set usb 0
+adb shell dumpsys battery set wireless 0
+adb shell dumpsys battery set status 3
+```
+
+
 
 #### 网络定位开关关闭提示
 
@@ -7515,6 +7568,26 @@ AGPS Ver=[4.492.0]
 
 一: AOSP carrier_id 的列表 (标识唯一 carrier_id )
 https://android.googlesource.com/platform/packages/providers/TelephonyProvider/+/main/assets/latest_carrier_id/carrier_list.textpb
+
+// 打印当前 gps 配置
+adb shell "dumpsys carrier_config | grep -i gps "
+
+            gps.a_glonass_pos_protocol_select = 0
+            gps.enable_ni_supl_message_injection_bool = false
+            gps.es_extension_sec = 300
+            gps.es_supl_control_plane_support_int = 0
+            gps.es_supl_data_plane_only_roaming_plmn_string_array = null
+            gps.gps_lock = 3
+            gps.lpp_profile = 255
+            gps.nfw_proxy_apps = com.motorola.nfwlocationattribution
+            gps.persist_lpp_mode_bool = false
+            gps.supl_es = 1
+            gps.supl_host = NONE
+            gps.supl_mode = 0
+            gps.supl_port = 7275
+            gps.supl_ver = 0x20004
+            gps.use_emergency_pdn_for_emergency_supl = 1
+
 
 二:可在 AOSP_MSI/packages/apps/CarrierConfig/res/xml/xxxx_config.xml 中去配置当前 SUPL的 mode和 地址 
     <carrier_config mcc="470" mnc="50">
