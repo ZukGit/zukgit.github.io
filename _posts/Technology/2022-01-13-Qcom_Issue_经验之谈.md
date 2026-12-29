@@ -82,6 +82,18 @@ adb  root && adb shell settings put global adb_wifi_enabled 1
 
 
 
+### CQA 看Capsensor状态
+```
+
+暗码: 
+*#*#2486#*#*
+
+CQA Menu Mode > Sensor > CapSensorMul(SarSensor)
+
+```
+
+
+
 ### 谷歌网络定位开关
 
 ```
